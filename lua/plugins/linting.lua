@@ -6,22 +6,14 @@ return {
       linters = {
         ["markdownlint-cli2"] = {
           condition = function(ctx)
-            return vim.fs.find({
-              ".markdownlint.json",
-              ".markdownlint.yaml",
-              ".markdownlint.yml",
-              ".markdownlint.jsonc",
-              ".markdownlintrc",
-              ".markdownlint-cli2.jsonc",
-              ".markdownlint-cli2.yaml",
-              ".markdownlint-cli2.cjs",
-              ".markdownlint-cli2.mjs",
-            }, { path = ctx.filename, upward = true })[1] ~= nil
+            return vim.fs.root(ctx.filename, function(name)
+              return name:match("^%.markdownlint") ~= nil
+            end) ~= nil
           end,
         },
         shellcheck = {
           condition = function(ctx)
-            return vim.fs.find({ ".shellcheckrc", "shellcheckrc" }, { path = ctx.filename, upward = true })[1] ~= nil
+            return vim.fs.root(ctx.filename, { ".shellcheckrc", "shellcheckrc" }) ~= nil
           end,
         },
       },
@@ -36,7 +28,7 @@ return {
         bashls = {
           before_init = function(params, config)
             local root = params.rootUri and vim.uri_to_fname(params.rootUri) or params.rootPath or vim.uv.cwd()
-            local has_config = vim.fs.find({ ".shellcheckrc", "shellcheckrc" }, { path = root, upward = true })[1] ~= nil
+            local has_config = vim.fs.root(root, { ".shellcheckrc", "shellcheckrc" }) ~= nil
             config.settings = config.settings or {}
             config.settings.bashIde = config.settings.bashIde or {}
             config.settings.bashIde.shellcheckPath = has_config and "shellcheck" or ""
